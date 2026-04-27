@@ -8,13 +8,33 @@ dotenv.config()
 const app = express()
 const PORT = process.env.PORT || 3000
 
-app.use(cors())
+/* ==============================
+   CORS CORRIGIDO (IMPORTANTE)
+============================== */
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'https://sfl-app.com.br'
+  ],
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}))
+
+app.options('*', cors())
+
 app.use(express.json({ limit: '10mb' }))
 
+/* ==============================
+   VALIDAÇÃO
+============================== */
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('Faltando GEMINI_API_KEY no .env')
 }
 
+/* ==============================
+   GEMINI
+============================== */
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
 const model = genAI.getGenerativeModel({
@@ -76,7 +96,7 @@ Se os dados forem poucos, seja inteligente e estratégico.
 })
 
 /* ==============================
-   CHAT IA (CORRIGIDO)
+   CHAT IA
 ============================== */
 app.post('/api/ia/chat', async (req, res) => {
   try {
